@@ -1,0 +1,109 @@
+extends layout
+
+block content
+  .container
+    h1.text-center Child Driving Dashboard
+    h2.text-center= childName
+    
+    if message
+      .alert.alert-warning.text-center= message
+    else
+      // Summary Statistics
+      .row.mb-4
+        .col-md-3
+          .card.text-center
+            .card-body
+              h5.card-title Total Trips
+              p.card-text.h3= stats.totalTrips
+        .col-md-3
+          .card.text-center
+            .card-body
+              h5.card-title Total Distance
+              p.card-text.h3= stats.totalDistance + ' km'
+        .col-md-3
+          .card.text-center(class=`bg-${stats.scoreColor}`)
+            .card-body
+              h5.card-title Average Score
+              p.card-text.h3= stats.averageScore + '/100'
+        .col-md-3
+          .card.text-center
+            .card-body
+              h5.card-title Total Events
+              p.card-text.h3= stats.totalEvents.hardBraking + stats.totalEvents.rapidAcceleration + stats.totalEvents.speeding + stats.totalEvents.phoneUsage
+      
+      // Driving Events Summary
+      .row.mb-4
+        .col-md-12
+          .card
+            .card-header
+              h4 Driving Events Summary
+            .card-body
+              .row.text-center
+                .col-md-3
+                  h6 Hard Braking
+                  p.text-danger.h4= stats.totalEvents.hardBraking
+                .col-md-3
+                  h6 Rapid Acceleration
+                  p.text-warning.h4= stats.totalEvents.rapidAcceleration
+                .col-md-3
+                  h6 Speeding
+                  p.text-danger.h4= stats.totalEvents.speeding
+                .col-md-3
+                  h6 Phone Usage
+                  p.text-danger.h4= stats.totalEvents.phoneUsage
+      
+      // Trip History Table
+      .row
+        .col-md-12
+          .card
+            .card-header
+              h4 Trip History
+            .card-body
+              table.table.table-striped
+                thead
+                  tr
+                    th Date
+                    th Route
+                    th Duration
+                    th Distance
+                    th Avg Speed
+                    th Max Speed
+                    th Safety Score
+                    th Events
+                tbody
+                  each trip in trips
+                    tr
+                      td= trip.date
+                      td= trip.route
+                      td= trip.duration
+                      td= trip.distance
+                      td= trip.averageSpeed
+                      td= trip.maxSpeed
+                      td
+                        if trip.safetyScore >= 90
+                          span.badge.bg-success= trip.safetyScore
+                        else if trip.safetyScore >= 75
+                          span.badge.bg-warning= trip.safetyScore
+                        else
+                          span.badge.bg-danger= trip.safetyScore
+                      td
+                        if trip.events.hardBraking > 0
+                          span.badge.bg-danger HB: #{trip.events.hardBraking} 
+                        if trip.events.rapidAcceleration > 0
+                          span.badge.bg-warning RA: #{trip.events.rapidAcceleration} 
+                        if trip.events.speeding > 0
+                          span.badge.bg-danger SP: #{trip.events.speeding} 
+                        if trip.events.phoneUsage > 0
+                          span.badge.bg-danger PH: #{trip.events.phoneUsage}
+      
+      // Back button
+      .row.mt-4
+        .col-md-12.text-center
+          a.btn.btn-primary(href='/') Back to Home
+  
+  style.
+    .bg-green { background-color: #28a745; color: white; }
+    .bg-yellow { background-color: #ffc107; color: black; }
+    .bg-red { background-color: #dc3545; color: white; }
+    .card { margin-bottom: 1rem; }
+    .table { font-size: 0.9rem; }
